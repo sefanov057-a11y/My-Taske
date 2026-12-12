@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Taske PRO</title>
+<style>
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: #10121b;
+	color: white;
+	font-family: Arial, sans-serif;
+	min-height: 100vh;
+	padding: 30px 15px;
+}
+
+.app {
+	max-width: 500px;
+	margin: auto;
+	background: #1c2030;
+	padding: 25px;
+	border-radius: 20px;
+}
+
+h1 {
+	color: #a78bfa;
+	font-size: 30px;
+}
+
+.subtitle {
+	color: #9ca3af;
+}
+
+.input-box {
+	display: flex;
+	gap: 10px;
+	margin-top: 25px;
+}
+
+input {
+	flex: 1;
+	min-width: 0;
+	padding: 14px;
+	background: #303650;
+	border: none;
+	border-radius: 10px;
+	color: white;
+	font-size: 15px;
+}
+
+button {
+	background: #8b5cf6;
+	color: white;
+	border: none;
+	padding: 12px 17px;
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+button:hover {
+	background: #7c3aed;
+}
+
+.stats {
+	margin-top: 20px;
+	color: #aaa;
+}
+
+ul {
+	list-style: none;
+	padding: 0;
+	margin-top: 20px;
+}
+
+li {
+	background: #303650;
+	padding: 14px;
+	border-radius: 12px;
+	margin-bottom: 12px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+li span {
+	flex: 1;
+	overflow-wrap: anywhere;
+}
+
+li.done span {
+	text-decoration: line-through;
+	color: #777;
+}
+
+.delete {
+	background: #ef4444;
+	padding: 8px 12px;
+}
+
+.clear {
+	margin-top: 10px;
+	background: #41465e;
+}
+
+.footer {
+	margin-top: 25px;
+	text-align: center;
+	color: #666;
+	font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+	<h1>My Taske ✨</h1>
+	<p class="subtitle">Твой личный планировщик задач</p>
+
+	<div class="input-box">
+		<input id="taskInput" placeholder="Напиши новую задачу...">
+		<button onclick="addTask()">+</button>
+	</div>
+
+	<div class="stats" id="stats">
+		Мои задачи: 0
+	</div>
+
+	<ul id="taskList"></ul>
+
+	<button class="clear" onclick="clearDone()">
+		Удалить выполненные
+	</button>
+
+	<div class="footer">
+		My Taske PRO · Мой план на каждый день
+	</div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("myTaskeTasks") || "[]");
+
+function save() {
+	localStorage.setItem("myTaskeTasks", JSON.stringify(tasks));
+	render();
+}
+
+function addTask() {
+	const input = document.getElementById("taskInput");
+	const text = input.value.trim();
+
+	if (!text) return;
+
+	tasks.push({
+		text: text,
+		done: false
+	});
+
+	input.value = "";
+	save();
+}
+
+function toggleTask(index) {
+	tasks[index].done = !tasks[index].done;
+	save();
+}
+
+function deleteTask(index) {
+	tasks.splice(index, 1);
+	save();
+}
+
+function clearDone() {
+	tasks = tasks.filter(task => !task.done);
+	save();
+}
+
+function render() {
+	const list = document.getElementById("taskList");
+	const stats = document.getElementById("stats");
+
+	list.innerHTML = "";
+
+	tasks.forEach((task, index) => {
+		const li = document.createElement("li");
+
+		if (task.done) li.classList.add("done");
+
+		const checkbox = document.createElement("input");
+		checkbox.type = "checkbox";
+		checkbox.checked = task.done;
+		checkbox.style.flex = "0 0 18px";
+
+		checkbox.onchange = () => toggleTask(index);
+
+		const span = document.createElement("span");
+		span.textContent = task.text;
+
+		const del = document.createElement("button");
+		del.textContent = "✕";
+		del.className = "delete";
+		del.onclick = () => deleteTask(index);
+
+		li.append(checkbox, span, del);
+		list.appendChild(li);
+	});
+
+	const completed = tasks.filter(task => task.done).length;
+
+	stats.textContent =
+		`Всего задач: ${tasks.length} | Выполнено: ${completed}`;
+}
+
+document.getElementById("taskInput").addEventListener("keydown", event => {
+	if (event.key === "Enter") addTask();
+});
+
+render();
+</script>
+
+</body>
+</html>
